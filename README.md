@@ -41,7 +41,7 @@ npm run build    # static build in dist/
 
 ## Demo
 
-Planned. Day 1 ships the core library only: `npm test` trains tabular Q-learning on the classic gridworld and asserts that it finds the shortest (8-step) path. The browser UI lands on Day 5.
+Planned. The core library is tested headless: `npm test` trains tabular Q-learning and a from-scratch DQN (MLP, manual backprop, Adam, replay, target network) on the classic gridworld and asserts both find the shortest (8-step) path. The browser UI lands on Day 5.
 
 ## Design decisions & trade-offs
 
@@ -52,7 +52,7 @@ Planned. Day 1 ships the core library only: `npm test` trains tabular Q-learning
 ## Roadmap
 
 - [x] Seeded RNG, gridworld, tabular Q-learning (Day 1)
-- [ ] MLP with backprop and Adam, DQN (Day 2)
+- [x] MLP with backprop and Adam, DQN (Day 2)
 - [ ] Snake and worker-based training (Day 3)
 - [ ] PPO (Day 4)
 - [ ] Gridworld UI, heatmap, reward curves (Day 5)
