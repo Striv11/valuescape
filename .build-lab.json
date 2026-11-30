@@ -1,0 +1,7 @@
+{
+  "name": "valuescape",
+  "description": "RL playground: DQN and PPO from scratch learn Snake and gridworlds live in the browser, with value heatmaps.",
+  "language": "TypeScript",
+  "arc_days": 7,
+  "pages": true
+}
