@@ -26,3 +26,12 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Tests: collision, food, wall, self-collision, tail rule, starvation, determinism; DQN on Snake eats more than 3x the foods of a random policy; session lifecycle and reset reproducibility.
 - Learned: two of my own collision tests were wrong about the tail cell, which is vacated on the move, so the rule needed explicit tests in both directions.
 - Next: PPO with GAE, entropy exposed, solving gridworld and a CartPole-like task.
+
+## 2026-12-02 (Day 4)
+
+- Added `src/rl/ppo.ts`: PPO-Clip with GAE (`computeGae`), separate actor/critic MLPs, advantage normalisation, shuffled minibatch epochs, and per-iteration stats (mean return, entropy, value loss). `entropy()`, `probs()` and `value()` are exposed for the UI.
+- Added `src/envs/cartpole.ts`: seeded cart-pole physics as a `VectorEnv`, 200-step cap.
+- Tests: GAE against hand-computed values (including episode boundaries and the lambda=1 case), analytic policy-loss gradient vs finite differences (clipped and unclipped), entropy, CartPole determinism and failure, PPO solving the gridworld in 8 steps and reaching mean return >150 on CartPole, determinism per seed.
+- Learned: the clipped-surrogate gradient w.r.t. logits is just `-A * r * (onehot - p)` when unclipped and zero otherwise, so it plugs into the existing `Mlp.backward` with no new autodiff.
+- Known limitation: time-limit truncation is treated as terminal (no bootstrap), a small bias on CartPole.
+- Next: gridworld canvas UI with value heatmap, reward curves, controls and themes (Day 5).

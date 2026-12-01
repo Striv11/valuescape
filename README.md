@@ -41,7 +41,7 @@ npm run build    # static build in dist/
 
 ## Demo
 
-Planned. The core library is tested headless: `npm test` trains tabular Q-learning and a from-scratch DQN (MLP, manual backprop, Adam, replay, target network) on the classic gridworld and asserts both find the shortest (8-step) path. Snake (11-feature observation, relative turns) is also trained with DQN in tests and beats a random policy by over 3x. Training runs behind a typed worker protocol (`src/worker`). The browser UI lands on Day 5.
+Planned. The core library is tested headless: `npm test` trains tabular Q-learning and a from-scratch DQN (MLP, manual backprop, Adam, replay, target network) on the classic gridworld and asserts both find the shortest (8-step) path. PPO (clipped surrogate, GAE, separate actor/critic, entropy exposed) solves the gridworld and a CartPole task. Snake (11-feature observation, relative turns) is also trained with DQN in tests and beats a random policy by over 3x. Training runs behind a typed worker protocol (`src/worker`). The browser UI lands on Day 5.
 
 ## Design decisions & trade-offs
 
@@ -54,7 +54,7 @@ Planned. The core library is tested headless: `npm test` trains tabular Q-learni
 - [x] Seeded RNG, gridworld, tabular Q-learning (Day 1)
 - [x] MLP with backprop and Adam, DQN (Day 2)
 - [x] Snake and worker-based training protocol (Day 3)
-- [ ] PPO (Day 4)
+- [x] PPO (Day 4)
 - [ ] Gridworld UI, heatmap, reward curves (Day 5)
 - [ ] Pages deploy, landing, benchmarks (Day 6)
 - [ ] Playwright e2e, screenshots, polish (Day 7)
