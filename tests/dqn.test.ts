@@ -15,9 +15,15 @@ describe("ReplayBuffer", () => {
   it("overwrites oldest entries once full", () => {
     const buf = new ReplayBuffer(3);
     for (let i = 0; i < 5; i++)
-      buf.push({ s: i, a: 0, r: 0, s2: 0, done: false });
+      buf.push({
+        s: Float64Array.of(i),
+        a: 0,
+        r: 0,
+        s2: Float64Array.of(0),
+        done: false,
+      });
     expect(buf.size).toBe(3);
-    const seen = new Set(buf.sample(100, new Rng(1)).map((t) => t.s));
+    const seen = new Set(buf.sample(100, new Rng(1)).map((t) => t.s[0]));
     expect([...seen].sort()).toEqual([2, 3, 4]);
   });
 });

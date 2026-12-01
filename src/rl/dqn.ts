@@ -1,4 +1,5 @@
-import type { DiscreteEnv } from "./types";
+import { OneHotEnv, isVectorEnv } from "./types";
+import type { DiscreteEnv, VectorEnv } from "./types";
 import { Rng } from "./rng";
 import { Adam, Mlp } from "../nn/mlp";
 
@@ -32,10 +33,10 @@ export const DEFAULT_DQN: DqnConfig = {
 };
 
 interface Transition {
-  s: number;
+  s: Float64Array;
   a: number;
   r: number;
-  s2: number;
+  s2: Float64Array;
   done: boolean;
 }
 
@@ -72,21 +73,21 @@ export class Dqn {
   private target: Mlp;
   private opt: Adam;
   private buffer: ReplayBuffer;
-  private onehot: Float64Array;
+  private env: VectorEnv;
   private steps = 0;
 
   constructor(
-    private env: DiscreteEnv,
+    env: DiscreteEnv | VectorEnv,
     private rng: Rng,
     readonly cfg: DqnConfig = DEFAULT_DQN,
   ) {
-    const sizes = [env.numStates, ...cfg.hidden, env.numActions];
+    this.env = isVectorEnv(env) ? env : new OneHotEnv(env);
+    const sizes = [this.env.obsSize, ...cfg.hidden, env.numActions];
     this.online = new Mlp(sizes, rng);
     this.target = new Mlp(sizes, rng);
     this.target.copyFrom(this.online);
     this.opt = new Adam(this.online, cfg.lr);
     this.buffer = new ReplayBuffer(cfg.bufferSize);
-    this.onehot = new Float64Array(env.numStates);
   }
 
   get epsilon(): number {
@@ -94,29 +95,31 @@ export class Dqn {
     return this.cfg.epsStart + f * (this.cfg.epsEnd - this.cfg.epsStart);
   }
 
-  private encode(state: number): Float64Array {
-    this.onehot.fill(0);
-    this.onehot[state] = 1;
-    return this.onehot;
+  /** Accepts a raw observation, or a state index for one-hot envs. */
+  private encode(obs: number | Float64Array): Float64Array {
+    if (typeof obs !== "number") return obs;
+    const v = new Float64Array(this.env.obsSize);
+    v[obs] = 1;
+    return v;
   }
 
-  qValues(state: number): Float64Array {
+  qValues(state: number | Float64Array): Float64Array {
     return Float64Array.from(this.online.forward(this.encode(state)));
   }
 
   /** V(s) = max_a Q(s, a): feeds the value-function heatmap. */
-  value(state: number): number {
+  value(state: number | Float64Array): number {
     return Math.max(...this.qValues(state));
   }
 
-  greedy(state: number): number {
+  greedy(state: number | Float64Array): number {
     const qs = this.qValues(state);
     let best = 0;
     for (let a = 1; a < qs.length; a++) if (qs[a]! > qs[best]!) best = a;
     return best;
   }
 
-  act(state: number): number {
+  act(state: number | Float64Array): number {
     return this.rng.next() < this.epsilon
       ? this.rng.int(this.env.numActions)
       : this.greedy(state);
@@ -152,7 +155,7 @@ export class Dqn {
     let total = 0;
     for (;;) {
       const a = this.act(s);
-      const { state: s2, reward, done } = this.env.step(a);
+      const { obs: s2, reward, done } = this.env.step(a);
       this.buffer.push({ s, a, r: reward, s2, done });
       this.steps++;
       if (this.steps >= this.cfg.warmup) this.learn();
