@@ -14,7 +14,9 @@ export type Command =
   | { type: "start"; config: TrainConfig }
   | { type: "pause" }
   | { type: "resume" }
-  | { type: "reset" };
+  | { type: "reset" }
+  /** Change episodes-per-report while running (the UI speed control). */
+  | { type: "speed"; batch: number };
 
 export type Event =
   | { type: "ready" }
@@ -24,6 +26,10 @@ export type Event =
       /** Returns of the episodes in this batch. */
       returns: number[];
       epsilon: number;
+      /** Gridworld only: max-Q per state (row-major), else empty. */
+      values: number[];
+      /** Gridworld only: greedy action per state, else empty. */
+      policy: number[];
     }
   | { type: "status"; running: boolean }
   | { type: "error"; message: string };
@@ -32,6 +38,10 @@ export function isCommand(x: unknown): x is Command {
   if (typeof x !== "object" || x === null) return false;
   const t = (x as { type?: unknown }).type;
   if (t === "pause" || t === "resume" || t === "reset") return true;
+  if (t === "speed") {
+    const b = (x as { batch?: unknown }).batch;
+    return Number.isInteger(b) && (b as number) > 0;
+  }
   if (t !== "start") return false;
   const c = (x as { config?: Partial<TrainConfig> }).config;
   return (

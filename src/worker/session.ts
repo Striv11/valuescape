@@ -13,6 +13,7 @@ export class Session {
   private config: TrainConfig | null = null;
   private running = false;
   private episode = 0;
+  private gridStates = 0;
 
   constructor(private emit: (e: Event) => void) {}
 
@@ -34,6 +35,9 @@ export class Session {
           this.emit({ type: "error", message: "nothing to resume" });
         else this.setRunning(true);
         break;
+      case "speed":
+        if (this.config) this.config = { ...this.config, batch: cmd.batch };
+        break;
       case "reset":
         if (this.config) this.build(this.config);
         this.setRunning(false);
@@ -52,6 +56,7 @@ export class Session {
       config.env === "snake"
         ? new Snake(rng)
         : new GridWorld(parseGrid(CLASSIC_GRID));
+    this.gridStates = env instanceof GridWorld ? env.numStates : 0;
     this.agent = new Dqn(env, rng);
     this.config = config;
     this.episode = 0;
@@ -70,6 +75,12 @@ export class Session {
       episode: this.episode,
       returns,
       epsilon: this.agent.epsilon,
+      values: this.stateTable((s) => this.agent!.value(s)),
+      policy: this.stateTable((s) => this.agent!.greedy(s)),
     });
+  }
+
+  private stateTable(f: (state: number) => number): number[] {
+    return Array.from({ length: this.gridStates }, (_, s) => f(s));
   }
 }
