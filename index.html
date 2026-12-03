@@ -3,12 +3,56 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>valuescape</title>
+    <link rel="stylesheet" href="/src/ui/style.css" />
   </head>
   <body>
     <main id="app">
-      <h1>valuescape</h1>
-      <p>UI arrives on Day 5.</p>
+      <header>
+        <h1>valuescape</h1>
+        <button id="theme" type="button" aria-label="Toggle theme (T)">
+          Theme
+        </button>
+      </header>
+      <section class="controls" aria-label="Controls">
+        <label
+          >Algorithm
+          <select id="algo">
+            <option value="dqn">DQN</option>
+          </select>
+        </label>
+        <label
+          >Seed <input id="seed" type="number" value="1" min="0" step="1"
+        /></label>
+        <label
+          >Speed <input id="speed" type="range" min="0" max="5" value="2"
+        /></label>
+        <button id="toggle" type="button">Train</button>
+        <button id="reset" type="button">Reset</button>
+      </section>
+      <p id="error" role="alert" hidden></p>
+      <p id="status" role="status">Loading worker…</p>
+      <section class="panels">
+        <figure>
+          <canvas id="grid" width="300" height="300"></canvas>
+          <figcaption>
+            Value heatmap (max-Q per cell) with greedy policy arrows
+          </figcaption>
+        </figure>
+        <figure>
+          <canvas id="curve" width="400" height="300"></canvas>
+          <figcaption>Episode return (smoothed)</figcaption>
+        </figure>
+      </section>
+      <p class="hint">
+        Press <kbd>Space</kbd> train/pause, <kbd>R</kbd> reset,
+        <kbd>+</kbd>/<kbd>-</kbd> speed, <kbd>T</kbd> theme.
+      </p>
+      <p id="empty" class="empty">
+        Nothing trained yet. Press Train to watch values spread back from the
+        goal.
+      </p>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

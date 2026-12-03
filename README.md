@@ -41,7 +41,7 @@ npm run build    # static build in dist/
 
 ## Demo
 
-Planned. The core library is tested headless: `npm test` trains tabular Q-learning and a from-scratch DQN (MLP, manual backprop, Adam, replay, target network) on the classic gridworld and asserts both find the shortest (8-step) path. PPO (clipped surrogate, GAE, separate actor/critic, entropy exposed) solves the gridworld and a CartPole task. Snake (11-feature observation, relative turns) is also trained with DQN in tests and beats a random policy by over 3x. Training runs behind a typed worker protocol (`src/worker`). The browser UI lands on Day 5.
+Planned. The core library is tested headless: `npm test` trains tabular Q-learning and a from-scratch DQN (MLP, manual backprop, Adam, replay, target network) on the classic gridworld and asserts both find the shortest (8-step) path. PPO (clipped surrogate, GAE, separate actor/critic, entropy exposed) solves the gridworld and a CartPole task. Snake (11-feature observation, relative turns) is also trained with DQN in tests and beats a random policy by over 3x. Training runs behind a typed worker protocol (`src/worker`). The browser UI (`npm run dev`) trains DQN on the gridworld in a worker and draws a value heatmap with greedy-policy arrows and a smoothed reward curve. Keys: Space train/pause, R reset, +/- speed, T theme. Snake and PPO are not yet selectable in the UI.
 
 ## Design decisions & trade-offs
 
@@ -55,7 +55,7 @@ Planned. The core library is tested headless: `npm test` trains tabular Q-learni
 - [x] MLP with backprop and Adam, DQN (Day 2)
 - [x] Snake and worker-based training protocol (Day 3)
 - [x] PPO (Day 4)
-- [ ] Gridworld UI, heatmap, reward curves (Day 5)
+- [x] Gridworld UI, heatmap, reward curves (Day 5)
 - [ ] Pages deploy, landing, benchmarks (Day 6)
 - [ ] Playwright e2e, screenshots, polish (Day 7)
 

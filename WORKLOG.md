@@ -35,3 +35,11 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Learned: the clipped-surrogate gradient w.r.t. logits is just `-A * r * (onehot - p)` when unclipped and zero otherwise, so it plugs into the existing `Mlp.backward` with no new autodiff.
 - Known limitation: time-limit truncation is treated as terminal (no bootstrap), a small bias on CartPole.
 - Next: gridworld canvas UI with value heatmap, reward curves, controls and themes (Day 5).
+
+## 2026-12-03 (Day 5)
+
+- Worker protocol: `progress` events now carry per-state `values` and greedy `policy` (gridworld only), and a new `speed` command changes episodes-per-report mid-run. Both covered by session tests.
+- Added the UI: `src/main.ts` (canvas heatmap with policy arrows, reward curve, controls for seed/speed/train/reset, error and empty states, worker crash handling), `src/ui/style.css` (light/dark themes, responsive flex layout for 375px) and pure helpers in `src/ui/viz.ts` (smoothing, diverging colour scale, key mapping) with unit tests.
+- Learned: keeping drawing code thin and the maths in pure helpers is the only part of a canvas UI I can test in Node without a browser; e2e comes on Day 7.
+- Not verified: no browser was available here, so layout at 375px is by construction (wrapping flex, canvas width 100%), not by screenshot. Algo select only offers DQN until PPO is wired into the worker.
+- Next: Snake UI, landing section, Pages deploy, steps/sec benchmark with a CI budget (Day 6); wire PPO into the session.
