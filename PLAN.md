@@ -9,7 +9,7 @@ Seven-day arc. Every milestone has acceptance criteria that can be checked by a 
 | 3   | Snake env, worker training loop                     | Snake is deterministic per seed with tested collision/food rules; DQN on Snake beats a random baseline by 3x in a test; worker protocol typed and unit-tested | [x]    |
 | 4   | PPO                                                 | GAE matches hand-computed values; PPO solves the gridworld and a CartPole-like task in tests; policy entropy exposed                                          | [x]    |
 | 5   | UI: gridworld canvas, value heatmap, reward curves  | Controls (algo, seed, speed, reset), keyboard shortcuts, light/dark theme, empty state; runs on a 375px viewport                                              | [x]    |
-| 6   | Snake UI, landing section, Pages deploy, benchmark  | pages.yml deploys; steps/sec benchmark with a budget enforced in CI; error and loading states                                                                 | [ ]    |
+| 6   | Snake UI, landing section, Pages deploy, benchmark  | pages.yml deploys; steps/sec benchmark with a budget enforced in CI; error and loading states                                                                 | [~]    |
 | 7   | Playwright e2e, screenshots, polish                 | e2e covers train, pause, reset, theme; screenshots in README; README demo section finalized                                                                   | [ ]    |
 
 ## Stretch

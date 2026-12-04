@@ -43,3 +43,11 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Learned: keeping drawing code thin and the maths in pure helpers is the only part of a canvas UI I can test in Node without a browser; e2e comes on Day 7.
 - Not verified: no browser was available here, so layout at 375px is by construction (wrapping flex, canvas width 100%), not by screenshot. Algo select only offers DQN until PPO is wired into the worker.
 - Next: Snake UI, landing section, Pages deploy, steps/sec benchmark with a CI budget (Day 6); wire PPO into the session.
+
+## 2026-12-04 (Day 6, partial)
+
+- PPO now runs in the worker `Session` and is selectable in the UI; the heatmap shows the critic value, and the status line shows entropy instead of epsilon. `PpoStats` exposes the finished-episode returns; progress events carry `epsilon | null` and `entropy | null`. Changing algorithm starts a fresh run.
+- Added `tests/bench.test.ts`: steps/sec budgets for Snake env, DQN and PPO training, run by `check.sh` in CI. Measured here: ~800k Snake env steps/s, ~900+ DQN steps/s (conservative estimate), ~17k PPO steps/s; budgets are set 3-40x below to avoid flaking on shared runners.
+- Learned: DQN training is by far the slowest path (per-step backprop on a one-hot input), so it is the budget with the thinnest margin.
+- Not done: Snake UI (needs a board renderer), landing section, loading state, confirming the Pages deploy. Not verified in a browser.
+- Next: Snake canvas renderer and env selector, landing copy, loading state; then Day 7 e2e.

@@ -41,7 +41,7 @@ npm run build    # static build in dist/
 
 ## Demo
 
-Planned. The core library is tested headless: `npm test` trains tabular Q-learning and a from-scratch DQN (MLP, manual backprop, Adam, replay, target network) on the classic gridworld and asserts both find the shortest (8-step) path. PPO (clipped surrogate, GAE, separate actor/critic, entropy exposed) solves the gridworld and a CartPole task. Snake (11-feature observation, relative turns) is also trained with DQN in tests and beats a random policy by over 3x. Training runs behind a typed worker protocol (`src/worker`). The browser UI (`npm run dev`) trains DQN on the gridworld in a worker and draws a value heatmap with greedy-policy arrows and a smoothed reward curve. Keys: Space train/pause, R reset, +/- speed, T theme. Snake and PPO are not yet selectable in the UI.
+Planned. The core library is tested headless: `npm test` trains tabular Q-learning and a from-scratch DQN (MLP, manual backprop, Adam, replay, target network) on the classic gridworld and asserts both find the shortest (8-step) path. PPO (clipped surrogate, GAE, separate actor/critic, entropy exposed) solves the gridworld and a CartPole task. Snake (11-feature observation, relative turns) is also trained with DQN in tests and beats a random policy by over 3x. Training runs behind a typed worker protocol (`src/worker`). The browser UI (`npm run dev`) trains DQN on the gridworld in a worker and draws a value heatmap with greedy-policy arrows and a smoothed reward curve. Keys: Space train/pause, R reset, +/- speed, T theme. PPO is selectable in the UI (the heatmap then shows the critic value); Snake is not yet. `tests/bench.test.ts` enforces steps/sec budgets in CI.
 
 ## Design decisions & trade-offs
 
