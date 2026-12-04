@@ -1,5 +1,5 @@
 /** Typed messages between the UI thread and the training worker. */
-export type AlgoName = "dqn";
+export type AlgoName = "dqn" | "ppo";
 export type EnvName = "gridworld" | "snake";
 
 export interface TrainConfig {
@@ -25,8 +25,11 @@ export type Event =
       episode: number;
       /** Returns of the episodes in this batch. */
       returns: number[];
-      epsilon: number;
-      /** Gridworld only: max-Q per state (row-major), else empty. */
+      /** DQN exploration rate; null for PPO. */
+      epsilon: number | null;
+      /** PPO mean policy entropy (nats); null for DQN. */
+      entropy: number | null;
+      /** Gridworld only: max-Q (DQN) or critic value (PPO) per state, else empty. */
       values: number[];
       /** Gridworld only: greedy action per state, else empty. */
       policy: number[];
@@ -46,7 +49,7 @@ export function isCommand(x: unknown): x is Command {
   const c = (x as { config?: Partial<TrainConfig> }).config;
   return (
     !!c &&
-    c.algo === "dqn" &&
+    (c.algo === "dqn" || c.algo === "ppo") &&
     (c.env === "gridworld" || c.env === "snake") &&
     Number.isInteger(c.seed) &&
     Number.isInteger(c.batch) &&

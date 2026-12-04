@@ -1,15 +1,19 @@
 import { CLASSIC_GRID, GridWorld, parseGrid } from "../envs/gridworld";
 import { Snake } from "../envs/snake";
 import { Dqn } from "../rl/dqn";
+import { Ppo } from "../rl/ppo";
 import { Rng } from "../rl/rng";
 import type { Command, Event, TrainConfig } from "./protocol";
+
+/** Cap on PPO rollouts per tick so a tick stays responsive. */
+const MAX_ITER = 20;
 
 /**
  * Worker-independent training controller. The worker script only forwards
  * messages, so all behaviour is unit-testable in Node.
  */
 export class Session {
-  private agent: Dqn | null = null;
+  private agent: Dqn | Ppo | null = null;
   private config: TrainConfig | null = null;
   private running = false;
   private episode = 0;
@@ -57,7 +61,7 @@ export class Session {
         ? new Snake(rng)
         : new GridWorld(parseGrid(CLASSIC_GRID));
     this.gridStates = env instanceof GridWorld ? env.numStates : 0;
-    this.agent = new Dqn(env, rng);
+    this.agent = config.algo === "ppo" ? new Ppo(env, rng) : new Dqn(env, rng);
     this.config = config;
     this.episode = 0;
   }
@@ -65,18 +69,30 @@ export class Session {
   /** Runs one batch of episodes if running; the worker calls this in a loop. */
   tick(): void {
     if (!this.running || !this.agent || !this.config) return;
+    const agent = this.agent;
     const returns: number[] = [];
-    for (let i = 0; i < this.config.batch; i++) {
-      returns.push(this.agent.runEpisode());
-      this.episode++;
+    let entropy: number | null = null;
+    if (agent instanceof Ppo) {
+      // PPO learns per rollout; run rollouts until a batch of episodes finished.
+      let iterations = 0;
+      while (returns.length < this.config.batch && iterations++ < MAX_ITER) {
+        const stats = agent.iterate();
+        returns.push(...stats.returns);
+        entropy = stats.entropy;
+      }
+    } else {
+      for (let i = 0; i < this.config.batch; i++)
+        returns.push(agent.runEpisode());
     }
+    this.episode += returns.length;
     this.emit({
       type: "progress",
       episode: this.episode,
       returns,
-      epsilon: this.agent.epsilon,
-      values: this.stateTable((s) => this.agent!.value(s)),
-      policy: this.stateTable((s) => this.agent!.greedy(s)),
+      epsilon: agent instanceof Dqn ? agent.epsilon : null,
+      entropy,
+      values: this.stateTable((s) => agent.value(s)),
+      policy: this.stateTable((s) => agent.greedy(s)),
     });
   }
 

@@ -100,3 +100,47 @@ describe("Session", () => {
     expect(isCommand({ type: "speed", batch: 3 })).toBe(true);
   });
 });
+
+describe("Session with PPO", () => {
+  const ppo: TrainConfig = { algo: "ppo", env: "gridworld", seed: 3, batch: 4 };
+
+  it("accepts ppo in start commands", () => {
+    expect(isCommand({ type: "start", config: ppo })).toBe(true);
+  });
+
+  it("reports returns, entropy, critic values and a policy", () => {
+    const { s, events } = setup();
+    s.handle({ type: "start", config: ppo });
+    s.tick();
+    const p = events.find((e) => e.type === "progress");
+    if (p?.type !== "progress") throw new Error("no progress");
+    expect(p.returns.length).toBeGreaterThanOrEqual(4);
+    expect(p.episode).toBe(p.returns.length);
+    expect(p.epsilon).toBeNull();
+    expect(p.entropy).toBeGreaterThan(0);
+    expect(p.values.length).toBeGreaterThan(0);
+    expect(p.values.every(Number.isFinite)).toBe(true);
+    expect(p.policy.length).toBe(p.values.length);
+  });
+
+  it("is reproducible per seed after reset", () => {
+    const { s, events } = setup();
+    s.handle({ type: "start", config: ppo });
+    s.tick();
+    s.handle({ type: "reset" });
+    s.handle({ type: "resume" });
+    s.tick();
+    const ps = events.filter((e) => e.type === "progress");
+    expect(ps).toHaveLength(2);
+    expect(ps[1]).toEqual(ps[0]);
+  });
+
+  it("runs snake with ppo and has no state table", () => {
+    const { s, events } = setup();
+    s.handle({ type: "start", config: { ...ppo, env: "snake" } });
+    s.tick();
+    const p = events.find((e) => e.type === "progress");
+    if (p?.type !== "progress") throw new Error("no progress");
+    expect(p.values).toEqual([]);
+  });
+});

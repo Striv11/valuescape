@@ -13,6 +13,7 @@ const spec = parseGrid(CLASSIC_GRID);
 const gridCanvas = $<HTMLCanvasElement>("grid");
 const curveCanvas = $<HTMLCanvasElement>("curve");
 const seedInput = $<HTMLInputElement>("seed");
+const algoInput = $<HTMLSelectElement>("algo");
 const speedInput = $<HTMLInputElement>("speed");
 const toggleBtn = $<HTMLButtonElement>("toggle");
 const statusEl = $("status");
@@ -162,7 +163,7 @@ function toggle(): void {
     send({
       type: "start",
       config: {
-        algo: "dqn",
+        algo: algoInput.value === "ppo" ? "ppo" : "dqn",
         env: "gridworld",
         seed: Number(seedInput.value) | 0,
         batch: SPEEDS[Number(speedInput.value)] ?? 5,
@@ -204,7 +205,11 @@ worker.onmessage = (ev: MessageEvent<Event>) => {
     values = e.values;
     policy = e.policy;
     const last = e.returns[e.returns.length - 1] ?? 0;
-    statusEl.textContent = `Episode ${e.episode}, last return ${last.toFixed(2)}, epsilon ${e.epsilon.toFixed(2)}`;
+    statusEl.textContent = `Episode ${e.episode}, last return ${last.toFixed(2)}, ${
+      e.epsilon !== null
+        ? `epsilon ${e.epsilon.toFixed(2)}`
+        : `entropy ${(e.entropy ?? 0).toFixed(2)}`
+    }`;
     draw();
   }
 };
@@ -220,13 +225,15 @@ $("theme").addEventListener("click", () => {
   applyTheme();
 });
 speedInput.addEventListener("input", onSpeed);
-seedInput.addEventListener("change", () => {
-  // A new seed requires a fresh run.
+const freshRun = (): void => {
+  // A new seed or algorithm requires a fresh run.
   started = false;
   running = false;
   send({ type: "pause" });
   reset();
-});
+};
+seedInput.addEventListener("change", freshRun);
+algoInput.addEventListener("change", freshRun);
 window.addEventListener("keydown", (ev) => {
   const t = ev.target as HTMLElement;
   if (t.tagName === "INPUT" && t.id === "seed") return;

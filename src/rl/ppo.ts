@@ -133,6 +133,8 @@ export interface PpoStats {
   /** Mean undiscounted return of episodes finished this iteration (NaN if none). */
   meanReturn: number;
   episodes: number;
+  /** Undiscounted returns of the episodes finished this iteration. */
+  returns: number[];
   /** Mean policy entropy over the rollout, in nats. */
   entropy: number;
   valueLoss: number;
@@ -292,6 +294,7 @@ export class Ppo {
         ? finished.reduce((a, b) => a + b, 0) / finished.length
         : NaN,
       episodes: finished.length,
+      returns: finished,
       entropy: entSum / n,
       valueLoss: valueLoss / Math.max(1, valueCount),
     };
