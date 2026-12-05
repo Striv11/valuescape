@@ -86,6 +86,36 @@ describe("Session", () => {
     const q = snake.events.find((e) => e.type === "progress");
     if (q?.type !== "progress") throw new Error("no progress");
     expect(q.values).toEqual([]);
+    expect(p.frames).toEqual([]);
+  });
+
+  it("reports a valid greedy demo episode for snake without disturbing training", () => {
+    const run = () => {
+      const { s, events } = setup();
+      s.handle({
+        type: "start",
+        config: { ...cfg, env: "snake", batch: 2 },
+      });
+      s.tick();
+      s.tick();
+      return events.flatMap((e) => (e.type === "progress" ? [e] : []));
+    };
+    const a = run();
+    const f = a[0]!.frames;
+    expect(f.length).toBeGreaterThan(1);
+    expect(f.length).toBeLessThanOrEqual(150);
+    expect(f[0]!.body).toHaveLength(3);
+    for (const fr of f) {
+      for (const [x, y] of fr.body) {
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(x).toBeLessThan(fr.width);
+        expect(y).toBeGreaterThanOrEqual(0);
+        expect(y).toBeLessThan(fr.height);
+      }
+    }
+    // Deterministic per seed, including the demo frames.
+    expect(run().map((e) => e.returns)).toEqual(a.map((e) => e.returns));
+    expect(run()[1]!.frames).toEqual(a[1]!.frames);
   });
 
   it("speed changes the batch size of later reports", () => {

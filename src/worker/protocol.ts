@@ -2,6 +2,15 @@
 export type AlgoName = "dqn" | "ppo";
 export type EnvName = "gridworld" | "snake";
 
+/** One rendered Snake board state. Cells are [x, y], head first. */
+export interface SnakeFrame {
+  width: number;
+  height: number;
+  body: [number, number][];
+  food: [number, number];
+  score: number;
+}
+
 export interface TrainConfig {
   algo: AlgoName;
   env: EnvName;
@@ -33,6 +42,8 @@ export type Event =
       values: number[];
       /** Gridworld only: greedy action per state, else empty. */
       policy: number[];
+      /** Snake only: frames of one greedy demo episode (capped), else empty. */
+      frames: SnakeFrame[];
     }
   | { type: "status"; running: boolean }
   | { type: "error"; message: string };

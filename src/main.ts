@@ -1,5 +1,5 @@
 import { ACTIONS, CLASSIC_GRID, parseGrid } from "./envs/gridworld";
-import type { Command, Event } from "./worker/protocol";
+import type { Command, EnvName, Event, SnakeFrame } from "./worker/protocol";
 import { SPEEDS, shortcutFor, smooth, stepSpeed, valueColor } from "./ui/viz";
 import type { ThemeName } from "./ui/viz";
 
@@ -13,6 +13,8 @@ const spec = parseGrid(CLASSIC_GRID);
 const gridCanvas = $<HTMLCanvasElement>("grid");
 const curveCanvas = $<HTMLCanvasElement>("curve");
 const seedInput = $<HTMLInputElement>("seed");
+const envInput = $<HTMLSelectElement>("env");
+const captionEl = $("grid-caption");
 const algoInput = $<HTMLSelectElement>("algo");
 const speedInput = $<HTMLInputElement>("speed");
 const toggleBtn = $<HTMLButtonElement>("toggle");
@@ -28,6 +30,10 @@ let started = false;
 let returns: number[] = [];
 let values: number[] = [];
 let policy: number[] = [];
+let frames: SnakeFrame[] = [];
+let frameIdx = 0;
+const currentEnv = (): EnvName =>
+  envInput.value === "snake" ? "snake" : "gridworld";
 
 const worker = new Worker(new URL("./worker/worker.ts", import.meta.url), {
   type: "module",
@@ -45,9 +51,44 @@ function applyTheme(): void {
   draw();
 }
 
+function drawSnake(ctx: CanvasRenderingContext2D): void {
+  ctx.clearRect(0, 0, gridCanvas.width, gridCanvas.height);
+  const f = frames[frameIdx % Math.max(1, frames.length)];
+  const W = f?.width ?? 6;
+  const H = f?.height ?? 6;
+  const cw = gridCanvas.width / W;
+  const ch = gridCanvas.height / H;
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      ctx.fillStyle = (x + y) % 2 ? css("--panel") : css("--bg");
+      ctx.fillRect(x * cw, y * ch, cw, ch);
+    }
+  if (!f) return;
+  ctx.fillStyle = "#d9534f";
+  ctx.beginPath();
+  ctx.arc(
+    (f.food[0] + 0.5) * cw,
+    (f.food[1] + 0.5) * ch,
+    cw * 0.3,
+    0,
+    Math.PI * 2,
+  );
+  ctx.fill();
+  f.body.forEach(([x, y], i) => {
+    ctx.fillStyle = i === 0 ? css("--fg") : css("--accent");
+    ctx.fillRect(x * cw + 2, y * ch + 2, cw - 4, ch - 4);
+  });
+  ctx.fillStyle = css("--fg");
+  ctx.font = "14px system-ui";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.fillText(`score ${f.score}`, 6, 4);
+}
+
 function drawGrid(): void {
   const ctx = gridCanvas.getContext("2d");
   if (!ctx) return;
+  if (currentEnv() === "snake") return drawSnake(ctx);
   const { width: W, height: H } = spec;
   const cw = gridCanvas.width / W;
   const ch = gridCanvas.height / H;
@@ -164,7 +205,7 @@ function toggle(): void {
       type: "start",
       config: {
         algo: algoInput.value === "ppo" ? "ppo" : "dqn",
-        env: "gridworld",
+        env: currentEnv(),
         seed: Number(seedInput.value) | 0,
         batch: SPEEDS[Number(speedInput.value)] ?? 5,
       },
@@ -176,6 +217,12 @@ function reset(): void {
   returns = [];
   values = [];
   policy = [];
+  frames = [];
+  frameIdx = 0;
+  captionEl.textContent =
+    currentEnv() === "snake"
+      ? "Greedy demo episode on a 6x6 board (replays after each report)"
+      : "Value heatmap (max-Q per cell) with greedy policy arrows";
   if (started) send({ type: "reset" });
   statusEl.textContent = "Reset.";
   render();
@@ -204,6 +251,10 @@ worker.onmessage = (ev: MessageEvent<Event>) => {
     returns.push(...e.returns);
     values = e.values;
     policy = e.policy;
+    if (e.frames.length) {
+      frames = e.frames;
+      frameIdx = 0;
+    }
     const last = e.returns[e.returns.length - 1] ?? 0;
     statusEl.textContent = `Episode ${e.episode}, last return ${last.toFixed(2)}, ${
       e.epsilon !== null
@@ -233,6 +284,13 @@ const freshRun = (): void => {
   reset();
 };
 seedInput.addEventListener("change", freshRun);
+envInput.addEventListener("change", freshRun);
+// Animate the Snake demo at a readable pace, independent of training speed.
+setInterval(() => {
+  if (currentEnv() !== "snake" || frames.length < 2) return;
+  frameIdx = (frameIdx + 1) % frames.length;
+  drawGrid();
+}, 150);
 algoInput.addEventListener("change", freshRun);
 window.addEventListener("keydown", (ev) => {
   const t = ev.target as HTMLElement;

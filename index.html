@@ -17,6 +17,13 @@
       </header>
       <section class="controls" aria-label="Controls">
         <label
+          >Environment
+          <select id="env">
+            <option value="gridworld">Gridworld</option>
+            <option value="snake">Snake</option>
+          </select>
+        </label>
+        <label
           >Algorithm
           <select id="algo">
             <option value="dqn">DQN</option>
@@ -37,7 +44,7 @@
       <section class="panels">
         <figure>
           <canvas id="grid" width="300" height="300"></canvas>
-          <figcaption>
+          <figcaption id="grid-caption">
             Value heatmap (max-Q per cell) with greedy policy arrows
           </figcaption>
         </figure>

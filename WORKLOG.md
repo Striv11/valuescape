@@ -51,3 +51,11 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Learned: DQN training is by far the slowest path (per-step backprop on a one-hot input), so it is the budget with the thinnest margin.
 - Not done: Snake UI (needs a board renderer), landing section, loading state, confirming the Pages deploy. Not verified in a browser.
 - Next: Snake canvas renderer and env selector, landing copy, loading state; then Day 7 e2e.
+
+## 2026-12-05 (Day 6, continued)
+
+- Snake UI: new Environment selector; the worker `Session` now plays one greedy demo episode on a private Snake (separate RNG, so training streams are untouched) and attaches up to 150 `SnakeFrame`s to each `progress` event (`frames`, empty for gridworld). The UI replays them on a canvas board at a fixed 150 ms/frame regardless of training speed.
+- Tests: demo frames are in-bounds, capped, start with a 3-segment snake, and are deterministic per seed; gridworld reports no frames.
+- Learned: sending frames rather than raw env state keeps the worker protocol the only coupling, and the replay stays testable in Node.
+- Not verified in a browser (none available). Day 6 still open: landing copy, confirming the Pages deploy runs, a loading state beyond the status text.
+- Next: finish Day 6 leftovers, then Playwright e2e and screenshots (Day 7).

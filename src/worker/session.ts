@@ -3,10 +3,12 @@ import { Snake } from "../envs/snake";
 import { Dqn } from "../rl/dqn";
 import { Ppo } from "../rl/ppo";
 import { Rng } from "../rl/rng";
-import type { Command, Event, TrainConfig } from "./protocol";
+import type { Command, Event, SnakeFrame, TrainConfig } from "./protocol";
 
 /** Cap on PPO rollouts per tick so a tick stays responsive. */
 const MAX_ITER = 20;
+/** Cap on frames in a Snake demo episode. */
+export const MAX_FRAMES = 150;
 
 /**
  * Worker-independent training controller. The worker script only forwards
@@ -93,7 +95,33 @@ export class Session {
       entropy,
       values: this.stateTable((s) => agent.value(s)),
       policy: this.stateTable((s) => agent.greedy(s)),
+      frames: this.config.env === "snake" ? this.demo(agent) : [],
     });
+  }
+
+  /**
+   * Plays one greedy episode on a private Snake (own RNG, so training streams
+   * are not disturbed) and records each board for the UI to animate.
+   */
+  private demo(agent: Dqn | Ppo): SnakeFrame[] {
+    const env = new Snake(new Rng((this.config?.seed ?? 0) + 7919));
+    const frames: SnakeFrame[] = [];
+    const snap = (): void => {
+      frames.push({
+        width: env.width,
+        height: env.height,
+        body: env.body.map(([x, y]) => [x, y]),
+        food: [env.food[0], env.food[1]],
+        score: env.score,
+      });
+    };
+    let obs = env.reset();
+    snap();
+    while (!env.done && frames.length < MAX_FRAMES) {
+      obs = env.step(agent.greedy(obs)).obs;
+      snap();
+    }
+    return frames;
   }
 
   private stateTable(f: (state: number) => number): number[] {
